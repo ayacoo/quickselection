@@ -1,0 +1,34 @@
+{
+    "name": "ayacoo/quickselection",
+    "type": "typo3-cms-extension",
+    "version": "0.9.0",
+    "description": "Quick selection in the TYPO3 record edit form: jump between content elements of a column or records of a folder via a list or previous/next buttons",
+    "homepage": "https://www.ayacoo.de",
+    "authors": [
+        {
+            "name": "Guido Schmechel",
+            "role": "Developer"
+        }
+    ],
+    "license": [
+        "GPL-2.0-or-later"
+    ],
+    "require": {
+        "php": ">=8.2 < 8.7",
+        "typo3/cms-backend": "^13.4 || ^14.3",
+        "typo3/cms-core": "^13.4 || ^14.3"
+    },
+    "suggest": {
+        "b13/container": "List and navigate the content elements of grids (user setting)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ayacoo\\Quickselection\\": "Classes/"
+        }
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "quickselection"
+        }
+    }
+}

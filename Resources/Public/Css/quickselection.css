@@ -1,0 +1,64 @@
+/* Quick Selection: dropdown list behind the position ("3 / 12") */
+
+.quickselection-dropdown .dropdown-toggle {
+    font-variant-numeric: tabular-nums;
+}
+
+.quickselection-menu {
+    min-width: 18rem;
+    max-width: min(32rem, 90vw);
+    padding: 0.25rem 0;
+}
+
+.quickselection-filter {
+    padding: 0.25rem 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.15));
+    margin-bottom: 0.25rem;
+}
+
+/* Limited height, scrollbar for long lists */
+.quickselection-list {
+    position: relative;
+    max-height: min(60vh, 24rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quickselection-list .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Elements inside grids: indented by their nesting level */
+.quickselection-list .dropdown-item > :first-child {
+    margin-inline-start: calc(var(--quickselection-depth, 0) * 1.25rem);
+}
+
+.quickselection-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.quickselection-list .quickselection-hidden .quickselection-label {
+    font-style: italic;
+    opacity: 0.75;
+}
+
+.quickselection-info {
+    padding: 0.25rem 1rem;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Long lists: records left out before/after the listed ones */
+.quickselection-skipped {
+    padding: 0.25rem 1rem;
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: 0.875em;
+    font-style: italic;
+}

@@ -1,0 +1,19 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Ayacoo\Quickselection\:
+    public: true
+    resource: '../Classes/*'
+    exclude:
+      - '../Classes/Navigation/RecordNavigation.php'
+      - '../Classes/Navigation/NeighbourRecord.php'
+      - '../Classes/Template/*'
+      - '../Classes/Compatibility/*'
+
+  Ayacoo\Quickselection\Navigation\RecordNavigationResolver:
+    public: true
+    arguments:
+      $runtimeCache: '@cache.runtime'
