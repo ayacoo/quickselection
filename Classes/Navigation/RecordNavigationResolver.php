@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Ayacoo\Quickselection\Navigation;
 
 use Ayacoo\Quickselection\Compatibility\Typo3Compatibility;
+use Ayacoo\Quickselection\Event\ModifyQuickSelectionEvent;
 use Ayacoo\Quickselection\Permission\TablePermission;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
@@ -47,6 +49,7 @@ final readonly class RecordNavigationResolver
         private TablePermission $tablePermission,
         private IconFactory $iconFactory,
         private FrontendInterface $runtimeCache,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function resolve(string $table, int $uid, string $module = ''): ?RecordNavigation
@@ -133,7 +136,7 @@ final readonly class RecordNavigationResolver
     }
 
     /**
-     * @param list<array{uid: int, hidden: bool, depth: int}> $siblings
+     * @param list<array{uid: int, hidden: bool, depth: int, recordType: string}> $siblings
      * @return list<array{uid: int, title: string, fullTitle: string, hidden: bool, depth: int, editable: bool, current: bool, icon: string, overlay: ?string}>
      */
     private function createItems(string $table, array $siblings, int $liveUid): array
@@ -164,15 +167,22 @@ final readonly class RecordNavigationResolver
     }
 
     /**
-     * Siblings; for the pages table without pages the backend user cannot see in the page tree,
-     * the current page included (the callers return nothing then).
+     * Siblings, modified by the listeners of ModifyQuickSelectionEvent; for the pages table without
+     * pages the backend user cannot see in the page tree (checked after the event, so listeners
+     * cannot add such pages). The current record may be missing, the callers return nothing then.
      *
      * @param array<string, mixed> $record
-     * @return list<array{uid: int, hidden: bool, depth: int}>
+     * @return list<array{uid: int, hidden: bool, depth: int, recordType: string}>
      */
     private function findSiblings(TcaSchema $schema, array $record, int $liveUid, string $module): array
     {
-        $siblings = $this->siblingFinder->find($schema, $record, $liveUid, $module);
+        $siblings = $this->eventDispatcher->dispatch(new ModifyQuickSelectionEvent(
+            records: $this->siblingFinder->find($schema, $record, $liveUid, $module),
+            table: $schema->getName(),
+            currentUid: $liveUid,
+            currentRecord: $record,
+            module: $module,
+        ))->getRecords();
         $backendUser = $this->getBackendUser();
         if ($schema->getName() !== 'pages' || $backendUser === null || $backendUser->isAdmin()) {
             return $siblings;
@@ -189,8 +199,8 @@ final readonly class RecordNavigationResolver
      * Siblings whose "Title [UID]" contains the search term (case-insensitive), the same rule as
      * the filter in the browser. Only the fields needed for the title are fetched.
      *
-     * @param list<array{uid: int, hidden: bool, depth: int}> $siblings
-     * @return list<array{uid: int, hidden: bool, depth: int}>
+     * @param list<array{uid: int, hidden: bool, depth: int, recordType: string}> $siblings
+     * @return list<array{uid: int, hidden: bool, depth: int, recordType: string}>
      */
     private function searchSiblings(TcaSchema $schema, array $siblings, string $search): array
     {

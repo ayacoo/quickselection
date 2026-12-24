@@ -88,6 +88,8 @@ on keyboards without Page Up/Down keys).
 - **Workspaces** are handled like the page module does: workspace versions (also their sorting and
   column) are used, records moved into the page count, records deleted or moved away in the workspace
   do not.
+- **Own rules**: extensions can change the records with an event, see
+  [Modify the list with an event](#modify-the-list-with-an-event).
 - The buttons only appear when exactly one existing record is open (not for new records or multi-record editing).
 - "Close" still leads back to where the editing started (the `returnUrl` is passed on).
 
@@ -123,6 +125,93 @@ groups instead.
 
 User setting `quickselectionIncludeGridContent` (only with EXT:container, off by default): include the
 content of grids, see above.
+
+## Modify the list with an event
+
+The PSR-14 event `Ayacoo\Quickselection\Event\ModifyQuickSelectionEvent` gives access to the records of
+the quick selection. A listener can remove, reorder or add records. The position (`3 / 12`), the
+previous/next buttons, the list and its filter all use the modified records.
+
+### Example: hide all elements of the CType "text"
+
+```php
+<?php
+// EXT:my_extension/Classes/EventListener/HideTextElements.php
+
+declare(strict_types=1);
+
+namespace Vendor\MyExtension\EventListener;
+
+use Ayacoo\Quickselection\Event\ModifyQuickSelectionEvent;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
+
+final readonly class HideTextElements
+{
+    #[AsEventListener('my-extension/hide-text-elements')]
+    public function __invoke(ModifyQuickSelectionEvent $event): void
+    {
+        if ($event->getTable() !== 'tt_content') {
+            return;
+        }
+        $event->setRecords(array_filter(
+            $event->getRecords(),
+            static fn(array $record): bool => $record['recordType'] !== 'text'
+                || $record['uid'] === $event->getCurrentUid()
+        ));
+    }
+}
+```
+
+The second condition keeps the open element in the list, even if it is a text element itself. Without
+it, text elements have no quick selection at all: the position and the buttons need the open
+record in the list.
+
+The attribute `AsEventListener` needs `autoconfigure: true` in the `Configuration/Services.yaml` of your
+extension:
+
+```yaml
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Vendor\MyExtension\:
+    resource: '../Classes/*'
+```
+
+Flush all caches afterwards (`vendor/bin/typo3 cache:flush`).
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `getRecords()` | The records in the order of the list, the open one included (see below) |
+| `setRecords(array $records)` | Sets the modified records; the array keys do not matter |
+| `getTable()` | Table of the records, e.g. `tt_content` |
+| `getCurrentUid()` | Live uid of the open record |
+| `getCurrentRecord()` | Database row of the open record (with workspace overlay), e.g. to check `pid` or `colPos` |
+| `getModule()` | Module the editing was started from, e.g. `web_layout`; may be empty |
+
+Each record is an array with these keys:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `uid` | `int` | Live uid |
+| `hidden` | `bool` | Hidden, start time in the future or end time in the past |
+| `depth` | `int` | Nesting level in grids, `0` without the user setting for grid content |
+| `recordType` | `string` | Value of the TCA type field, e.g. the `CType`; empty if the table has no record types |
+
+### Notes
+
+- The event is dispatched when the edit form is opened and for each request of the list or its server-side
+  filter, always with all records of the column or folder. Keep listeners fast, and fetch further fields
+  with one query for all uids instead of one query per record.
+- Removing a grid does not remove its content; with the user setting for grid content these elements stay
+  in the list.
+- Added records need all four keys and must belong to the same table. Records the user may not edit are
+  disabled, but their title is shown; check the read access in the listener. Only for `pages`, pages the
+  user cannot see are removed after the event.
 
 ## Installation
 

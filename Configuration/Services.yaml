@@ -8,6 +8,7 @@ services:
     public: true
     resource: '../Classes/*'
     exclude:
+      - '../Classes/Event/*'
       - '../Classes/Navigation/RecordNavigation.php'
       - '../Classes/Navigation/NeighbourRecord.php'
       - '../Classes/Template/*'

@@ -1,7 +1,7 @@
 {
     "name": "ayacoo/quickselection",
     "type": "typo3-cms-extension",
-    "version": "0.9.0",
+    "version": "1.0.0",
     "description": "Quick selection in the TYPO3 record edit form: jump between content elements of a column or records of a folder via a list or previous/next buttons",
     "homepage": "https://www.ayacoo.de",
     "authors": [

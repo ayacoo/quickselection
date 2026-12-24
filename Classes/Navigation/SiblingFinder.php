@@ -61,8 +61,9 @@ final readonly class SiblingFinder
      * @param array<string, mixed> $currentRecord the record (workspace overlay applied)
      * @param int $currentUid the live uid of the record, it is always part of the result
      * @param string $module the module the editing was started from ("module" parameter)
-     * @return list<array{uid: int, hidden: bool, depth: int}> uid is the live uid, usable in edit links;
-     *         depth is the nesting level in grids (0 = not in a grid or grid content not included)
+     * @return list<array{uid: int, hidden: bool, depth: int, recordType: string}> uid is the live uid, usable in edit links;
+     *         depth is the nesting level in grids (0 = not in a grid or grid content not included);
+     *         recordType is the value of the TCA type field, e.g. the CType ('' without record types)
      */
     public function find(TcaSchema $schema, array $currentRecord, int $currentUid, string $module): array
     {
@@ -72,7 +73,11 @@ final readonly class SiblingFinder
         $showHidden = $this->showHiddenRecords($schema->getName(), $module);
         $containerRegistry = $this->getContainerRegistry($schema);
         $translationParentField = $this->getTranslationParentField($schema);
-        $additionalFields = $containerRegistry !== null ? array_filter(['CType', $translationParentField]) : [];
+        $recordTypeField = $this->getRecordTypeField($schema);
+        $additionalFields = array_filter([
+            $recordTypeField,
+            ...($containerRegistry !== null ? ['CType', $translationParentField] : []),
+        ]);
         $pid = (int)$currentRecord['pid'];
 
         $rows = [];
@@ -83,6 +88,7 @@ final readonly class SiblingFinder
             }
             $row['_uid'] = $uid;
             $row['_hidden'] = $this->isHidden($row, $hiddenFields);
+            $row['_recordType'] = $recordTypeField !== null ? (string)($row[$recordTypeField] ?? '') : '';
             $rows[$uid] = $row;
         }
 
@@ -116,7 +122,12 @@ final readonly class SiblingFinder
         usort($siblings, fn(array $a, array $b): int => $this->compare($a, $b, $orderings));
 
         return array_map(
-            static fn(array $row): array => ['uid' => $row['_uid'], 'hidden' => $row['_hidden'], 'depth' => 0],
+            static fn(array $row): array => [
+                'uid' => $row['_uid'],
+                'hidden' => $row['_hidden'],
+                'depth' => 0,
+                'recordType' => $row['_recordType'],
+            ],
             $siblings
         );
     }
@@ -128,9 +139,9 @@ final readonly class SiblingFinder
      * grid are left out like the grid itself, unless the current record is inside it.
      *
      * @param array<int, array<string, mixed>> $rows records of the page in the language of the
-     *        current record, indexed by live uid, with "_uid" and "_hidden"
+     *        current record, indexed by live uid, with "_uid", "_hidden" and "_recordType"
      * @param list<array{0: string, 1: string}> $orderings
-     * @return list<array{uid: int, hidden: bool, depth: int}>|null null if the current record is not
+     * @return list<array{uid: int, hidden: bool, depth: int, recordType: string}>|null null if the current record is not
      *         part of the grid structure (e.g. in a column the grid does not have)
      */
     private function findWithGridContent(
@@ -197,7 +208,12 @@ final readonly class SiblingFinder
                     if ($row['_hidden'] && !$showHidden && $uid !== $currentUid && !isset($ancestors[$uid])) {
                         continue;
                     }
-                    $siblings[] = ['uid' => $uid, 'hidden' => $row['_hidden'], 'depth' => $depth];
+                    $siblings[] = [
+                        'uid' => $uid,
+                        'hidden' => $row['_hidden'],
+                        'depth' => $depth,
+                        'recordType' => $row['_recordType'],
+                    ];
                     $cType = (string)($row['CType'] ?? '');
                     if ($cType === '' || !$containerRegistry->isContainerElement($cType)) {
                         continue;
@@ -235,6 +251,21 @@ final readonly class SiblingFinder
             return null;
         }
         return GeneralUtility::makeInstance(ContainerRegistry::class);
+    }
+
+    /**
+     * The TCA type field, e.g. "CType". Null without record types or if the type is taken from a
+     * related record ("field:foreignField").
+     */
+    private function getRecordTypeField(TcaSchema $schema): ?string
+    {
+        if (!$schema->supportsSubSchema()) {
+            return null;
+        }
+        $typeInformation = $schema->getSubSchemaTypeInformation();
+        return $typeInformation->isPointerToForeignFieldInForeignSchema() || !$schema->hasField($typeInformation->getFieldName())
+            ? null
+            : $typeInformation->getFieldName();
     }
 
     private function getTranslationParentField(TcaSchema $schema): ?string
