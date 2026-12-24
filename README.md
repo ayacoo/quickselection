@@ -235,3 +235,22 @@ so v13 support can be removed in one place later:
 | Doc header buttons | `ModifyButtonBarEvent::getRequest()`, `GenericButton::setDisabled()` | global request, `disabled` attribute |
 | User setting "include the content of grids" | `Configuration/TCA/Overrides/be_users.php` (`addUserSetting()`), read via `getUserSettings()` | `$GLOBALS['TYPO3_USER_SETTINGS']`, added by the middleware `LegacyUserSettingRegistration` after the `ext_tables.php` files (no own `ext_tables.php`, it is deprecated in v14.3), read from `uc` |
 | Dropdown of the quick selection | native popover (`beforetoggle`/`toggle`) | Bootstrap (`show.bs.dropdown`/`shown.bs.dropdown`) |
+
+## Tests
+
+Unit tests are in `Tests/Unit`, functional tests in `Tests/Functional`. With Docker or Podman, for TYPO3 v14
+(`-t 13` installs v13.4 instead):
+
+```bash
+Build/Scripts/runTests.sh -s composerInstallHighest -t 14 -p 8.3
+Build/Scripts/runTests.sh -s unit -p 8.3
+Build/Scripts/runTests.sh -s functional -p 8.3
+```
+
+The functional tests use SQLite by default; `-d mariadb`, `-d mysql` or `-d postgres` select another database,
+`-h` shows all options. Without containers (or within DDEV), in the folder of the extension:
+
+```bash
+composer install
+composer ci:tests
+```

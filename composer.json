@@ -18,6 +18,12 @@
         "typo3/cms-backend": "^13.4 || ^14.3",
         "typo3/cms-core": "^13.4 || ^14.3"
     },
+    "require-dev": {
+        "b13/container": "^4.1",
+        "phpunit/phpunit": "^11.5.44",
+        "typo3/cms-workspaces": "^13.4 || ^14.3",
+        "typo3/testing-framework": "^9.3"
+    },
     "suggest": {
         "b13/container": "List and navigate the content elements of grids (user setting)"
     },
@@ -26,9 +32,33 @@
             "Ayacoo\\Quickselection\\": "Classes/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Ayacoo\\Quickselection\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "vendor-dir": ".Build/vendor",
+        "bin-dir": ".Build/bin",
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "ci:tests": [
+            "@ci:tests:unit",
+            "@ci:tests:functional"
+        ],
+        "ci:tests:unit": ".Build/bin/phpunit -c Build/phpunit/UnitTests.xml",
+        "ci:tests:functional": ".Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml"
+    },
     "extra": {
         "typo3/cms": {
-            "extension-key": "quickselection"
+            "extension-key": "quickselection",
+            "app-dir": ".Build",
+            "web-dir": ".Build/Web"
         }
     }
 }

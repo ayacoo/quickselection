@@ -1,0 +1,7 @@
+"pages"
+,"uid","pid","sorting","title","doktype","perms_userid","perms_groupid","perms_user","perms_group","perms_everybody"
+,1,0,100,"Root",1,1,1,31,31,31
+,10,1,100,"Content",1,1,1,31,31,31
+,11,1,200,"Single element",1,1,1,31,31,31
+,12,1,300,"No access",1,1,0,31,0,0
+,13,1,400,"Read only",1,1,0,31,0,1

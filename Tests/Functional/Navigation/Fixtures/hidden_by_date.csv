@@ -1,0 +1,7 @@
+"tt_content"
+,"uid","pid","colPos","sorting","CType","header","hidden","starttime","endtime"
+,51,10,0,100,"text","Visible",0,0,0
+,52,10,0,200,"text","Hidden",1,0,0
+,53,10,0,300,"text","Start time in the future",0,2145913200,0
+,54,10,0,400,"text","End time in the past",0,0,946684800
+,55,10,0,500,"text","End time in the future",0,946684800,2145913200

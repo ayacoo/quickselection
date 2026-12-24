@@ -1,0 +1,6 @@
+/.Build
+/.cache
+/composer.lock
+/composer.json.testing
+/var/
+.idea/

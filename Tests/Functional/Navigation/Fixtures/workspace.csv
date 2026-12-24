@@ -1,0 +1,17 @@
+"sys_workspace"
+,"uid","pid","title","adminusers"
+,1,0,"Workspace","1"
+"tt_content"
+,"uid","pid","colPos","sorting","CType","header","t3ver_oid","t3ver_wsid","t3ver_state","t3ver_stage"
+,61,10,0,100,"text","Unchanged",0,0,0,0
+,62,10,0,200,"text","Sorted to the end",0,0,0,0
+,63,10,0,300,"text","Deleted in the workspace",0,0,0,0
+,64,10,0,400,"text","Moved to another page",0,0,0,0
+,65,11,0,100,"text","Moved into the page",0,0,0,0
+,66,10,0,500,"text","Other type in the workspace",0,0,0,0
+,71,10,0,900,"text","Sorted to the end",62,1,4,0
+,72,10,0,300,"text","Deleted in the workspace",63,1,2,0
+,73,11,0,200,"text","Moved to another page",64,1,4,0
+,74,10,0,150,"text","Moved into the page",65,1,4,0
+,75,10,0,600,"text","New in the workspace",0,1,1,0
+,76,10,0,500,"header","Other type in the workspace",66,1,0,0

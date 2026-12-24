@@ -1,0 +1,15 @@
+"tt_content"
+,"uid","pid","colPos","tx_container_parent","sys_language_uid","l18n_parent","sorting","CType","header","hidden"
+,101,10,0,0,0,0,100,"text","Before the grid",0
+,102,10,0,0,0,0,200,"quickselection_grid","Grid",0
+,103,10,0,0,0,0,300,"text","After the grid",0
+,104,10,0,0,0,0,400,"quickselection_grid","Hidden grid",1
+,111,10,202,102,0,0,210,"text","Grid, right",0
+,112,10,201,102,0,0,220,"quickselection_grid","Grid, left: nested grid",0
+,113,10,201,102,0,0,215,"text","Grid, left",0
+,121,10,201,112,0,0,230,"text","Nested grid, left",0
+,131,10,201,104,0,0,410,"text","Hidden grid, left 1",0
+,132,10,201,104,0,0,420,"text","Hidden grid, left 2",0
+,141,10,0,0,1,102,200,"quickselection_grid","Grid translated",0
+,142,10,202,102,1,111,210,"text","Grid, right translated",0
+,143,10,0,0,1,103,300,"text","After the grid translated",0

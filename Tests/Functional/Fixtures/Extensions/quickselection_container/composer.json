@@ -1,0 +1,14 @@
+{
+    "name": "ayacoo/quickselection-container",
+    "type": "typo3-cms-extension",
+    "description": "Test fixture: a grid (EXT:container) with two columns",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "b13/container": "*"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "quickselection_container"
+        }
+    }
+}
