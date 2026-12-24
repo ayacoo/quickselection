@@ -27,6 +27,11 @@ A click on the position (`3 / 12`) opens a list of all records of the column or 
   folders with many records
 - unsaved changes trigger the same dialog as the buttons
 
+![Opened quick selection in the edit form of a grid: a filter field and the list of the content elements, the content of the nested grids is indented](Resources/Public/Images/quickselection-grid.png)
+
+*The opened quick selection on a page with nested grids (EXT:container), with the user setting "Quick
+selection: include the content of grids"*
+
 ### Long lists
 
 Up to 200 records the list is complete and the filter works in the browser, without a request.
@@ -235,6 +240,12 @@ so v13 support can be removed in one place later:
 | Doc header buttons | `ModifyButtonBarEvent::getRequest()`, `GenericButton::setDisabled()` | global request, `disabled` attribute |
 | User setting "include the content of grids" | `Configuration/TCA/Overrides/be_users.php` (`addUserSetting()`), read via `getUserSettings()` | `$GLOBALS['TYPO3_USER_SETTINGS']`, added by the middleware `LegacyUserSettingRegistration` after the `ext_tables.php` files (no own `ext_tables.php`, it is deprecated in v14.3), read from `uc` |
 | Dropdown of the quick selection | native popover (`beforetoggle`/`toggle`) | Bootstrap (`show.bs.dropdown`/`shown.bs.dropdown`) |
+
+## Related issues on TYPO3 Forge
+
+- [Feature #23915: (save and) edit next / previous record](https://forge.typo3.org/issues/23915): the request
+  to step to the next or previous record from the edit form, without going back to the list module (rejected for
+  the TYPO3 core)
 
 ## Tests
 
