@@ -1,0 +1,32 @@
+"sys_workspace"
+,"uid","pid","title","adminusers","members"
+,1,0,"Own","","be_groups_1"
+,2,0,"Foreign","be_users_1",""
+"pages"
+,"uid","pid","sorting","title","doktype","sys_language_uid","l10n_parent","perms_userid","perms_groupid","perms_user","perms_group","perms_everybody","t3ver_oid","t3ver_wsid","t3ver_state"
+,15,1,500,"Closed in the workspace",1,0,0,1,1,31,0,31,0,0,0
+,115,1,500,"SECRET version of 15",1,0,0,1,1,31,0,0,15,1,0
+,16,1,600,"New in the own workspace",1,0,0,1,1,31,0,31,0,1,1
+,17,1,700,"SECRET new in the foreign workspace",1,0,0,1,1,31,0,31,0,2,1
+,101,11,100,"Subpage 1",1,0,0,1,1,31,0,31,0,0,0
+,102,11,200,"Subpage 2",1,0,0,1,1,31,0,31,0,0,0
+,103,11,300,"SECRET subpage",1,0,0,1,1,31,0,0,0,0,0
+,210,1,110,"Translation of 10",1,1,10,1,1,31,0,31,0,0,0
+,211,1,210,"Translation of 11",1,1,11,1,1,31,0,31,0,0,0
+,212,1,310,"SECRET translation of 12",1,1,12,1,1,31,0,31,0,0,0
+,213,1,410,"Translation of 13",1,1,13,1,1,31,0,31,0,0,0
+,214,1,510,"SECRET translation of 15",1,1,15,1,1,31,0,0,0,0,0
+"tt_content"
+,"uid","pid","colPos","sorting","CType","header","t3ver_oid","t3ver_wsid","t3ver_state"
+,22,11,0,200,"text","Second element",0,0,0
+,301,10,5,100,"text","Moved away in the workspace",0,0,0
+,401,12,5,100,"text","SECRET version of 301",301,1,4
+,302,12,5,200,"text","SECRET live version of 402",0,0,0
+,402,10,5,200,"text","Moved into the page",302,1,4
+,303,10,5,300,"text","New in the own workspace",0,1,1
+,304,10,5,350,"text","SECRET new in the foreign workspace",0,2,1
+,311,10,5,400,"text","Unchanged",0,0,0
+"fe_groups"
+,"uid","pid","title"
+,1,0,"Root level"
+,2,10,"Members"

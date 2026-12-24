@@ -89,7 +89,9 @@ on keyboards without Page Up/Down keys).
   itself, and sibling pages the user cannot see are left out. Previous/next skip records the user
   may not edit; in the quick selection they are disabled.
   "Editable" uses the same checks as the edit form: language, authMode (e.g. allowed content types),
-  editlock, page permission "edit content", workspace (versioning, stage).
+  editlock, page permission "edit content", workspace (versioning, stage). For the `pages` table: page
+  permission "edit page" (for translations that of the page in the default language) and the allowed
+  page types.
 - **Workspaces** are handled like the page module does: workspace versions (also their sorting and
   column) are used, records moved into the page count, records deleted or moved away in the workspace
   do not.
@@ -215,8 +217,10 @@ Each record is an array with these keys:
 - Removing a grid does not remove its content; with the user setting for grid content these elements stay
   in the list.
 - Added records need all four keys and must belong to the same table. Records the user may not edit are
-  disabled, but their title is shown; check the read access in the listener. Only for `pages`, pages the
-  user cannot see are removed after the event.
+  disabled (for editors also records of another workspace and on the root level), but their title is
+  shown; **check the read access in the listener**.
+- Only for `pages`, added pages an editor cannot see are removed after the event: without the page
+  permission "show", outside of the webmounts, in a language that is not allowed or of another workspace.
 
 ## Installation
 
@@ -264,4 +268,14 @@ The functional tests use SQLite by default; `-d mariadb`, `-d mysql` or `-d post
 ```bash
 composer install
 composer ci:tests
+```
+
+## Release
+
+Build the package for the TER from a Git tag, not from the working directory: after running the tests,
+`.Build` contains test instances with their `settings.php` and databases. `git archive` only packs committed
+files and leaves out the tests and build files (see `.gitattributes`):
+
+```bash
+git archive --format=zip --output=../quickselection_1.0.0.zip 1.0.0
 ```

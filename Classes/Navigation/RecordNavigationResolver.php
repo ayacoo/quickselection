@@ -44,6 +44,7 @@ final readonly class RecordNavigationResolver
 
     public function __construct(
         private SiblingFinder $siblingFinder,
+        private WorkspaceOverlay $workspaceOverlay,
         private ConnectionPool $connectionPool,
         private TcaSchemaFactory $tcaSchemaFactory,
         private TablePermission $tablePermission,
@@ -168,8 +169,9 @@ final readonly class RecordNavigationResolver
 
     /**
      * Siblings, modified by the listeners of ModifyQuickSelectionEvent; for the pages table without
-     * pages the backend user cannot see in the page tree (checked after the event, so listeners
-     * cannot add such pages). The current record may be missing, the callers return nothing then.
+     * pages the backend user cannot see in the page tree: page permission "show" with webmount,
+     * language and workspace (checked after the event, so listeners cannot add such pages). The
+     * current record may be missing, the callers return nothing then.
      *
      * @param array<string, mixed> $record
      * @return list<array{uid: int, hidden: bool, depth: int, recordType: string}>
@@ -190,7 +192,9 @@ final readonly class RecordNavigationResolver
         $pages = $this->fetchRecords('pages', array_column($siblings, 'uid'));
         return array_values(array_filter(
             $siblings,
-            static fn(array $sibling): bool => isset($pages[$sibling['uid']])
+            fn(array $sibling): bool => isset($pages[$sibling['uid']])
+                && $this->hasLanguageAccess($backendUser, $schema, $pages[$sibling['uid']])
+                && $this->isInWorkspace($backendUser, $pages[$sibling['uid']])
                 && $backendUser->doesUserHaveAccess($pages[$sibling['uid']], Permission::PAGE_SHOW)
         ));
     }
@@ -287,11 +291,8 @@ final readonly class RecordNavigationResolver
      */
     private function hasReadAccess(BackendUserAuthentication $backendUser, TcaSchema $schema, array $record): bool
     {
-        if ($schema->isLanguageAware()) {
-            $languageField = $schema->getCapability(TcaSchemaCapability::Language)->getLanguageField()->getName();
-            if (!$backendUser->checkLanguageAccess((int)($record[$languageField] ?? 0))) {
-                return false;
-            }
+        if (!$this->hasLanguageAccess($backendUser, $schema, $record)) {
+            return false;
         }
         if ($backendUser->isAdmin()) {
             return true;
@@ -305,8 +306,31 @@ final readonly class RecordNavigationResolver
     }
 
     /**
+     * @param array<string, mixed> $record
+     */
+    private function hasLanguageAccess(BackendUserAuthentication $backendUser, TcaSchema $schema, array $record): bool
+    {
+        if (!$schema->isLanguageAware()) {
+            return true;
+        }
+        $languageField = $schema->getCapability(TcaSchemaCapability::Language)->getLanguageField()->getName();
+        return $backendUser->checkLanguageAccess((int)($record[$languageField] ?? 0));
+    }
+
+    /**
+     * Live record or version of the current workspace, not a record of another workspace. The
+     * siblings always are, but listeners of ModifyQuickSelectionEvent may add any record.
+     *
+     * @param array<string, mixed> $row record with workspace overlay
+     */
+    private function isInWorkspace(BackendUserAuthentication $backendUser, array $row): bool
+    {
+        return in_array((int)($row['t3ver_wsid'] ?? 0), [0, $backendUser->workspace], true);
+    }
+
+    /**
      * Same checks as the edit form: record internals (language, authMode, editlock, hooks),
-     * workspace (versioning, stage) and the page permission to edit content.
+     * workspace (versioning, stage) and the page permission to edit the page or its content.
      *
      * @param array<string, mixed> $row record with workspace overlay
      */
@@ -318,6 +342,9 @@ final readonly class RecordNavigationResolver
         }
         if ($backendUser->isAdmin()) {
             return true;
+        }
+        if (!$this->isInWorkspace($backendUser, $row)) {
+            return false;
         }
         $schema = $this->tcaSchemaFactory->get($table);
         if ($backendUser->workspace !== 0) {
@@ -333,14 +360,34 @@ final readonly class RecordNavigationResolver
         if (!Typo3Compatibility::isRecordEditable($backendUser, $table, $row)) {
             return false;
         }
-        $pageId = $table === 'pages' ? (int)$row['uid'] : (int)$row['pid'];
+        if ($table === 'pages') {
+            return $this->isPageEditable($backendUser, $schema, $row);
+        }
+        $pageId = (int)$row['pid'];
         if ($pageId === 0) {
-            // Root level record: access is decided by the table permission
-            return true;
+            // Root level record: only administrators, unless the table lifts the restriction
+            return $schema->getCapability(TcaSchemaCapability::RestrictionRootLevel)->shallIgnoreRootLevelRestriction();
         }
         $page = $this->getPage($pageId);
-        return $page !== null
-            && $backendUser->doesUserHaveAccess($page, $table === 'pages' ? Permission::PAGE_EDIT : Permission::CONTENT_EDIT);
+        return $page !== null && $backendUser->doesUserHaveAccess($page, Permission::CONTENT_EDIT);
+    }
+
+    /**
+     * Same rule as the edit form (DatabaseUserPermissionCheck): the page type must be allowed, and
+     * for a translation the permissions of the page in the default language count.
+     *
+     * @param array<string, mixed> $row page with workspace overlay
+     */
+    private function isPageEditable(BackendUserAuthentication $backendUser, TcaSchema $schema, array $row): bool
+    {
+        $pageTypeField = $schema->getSubSchemaTypeInformation()->getFieldName();
+        if (!$backendUser->check('pagetypes_select', (string)($row[$pageTypeField] ?? ''))) {
+            return false;
+        }
+        $translationParentField = $schema->getCapability(TcaSchemaCapability::Language)->getTranslationOriginPointerField()->getName();
+        $translationParent = (int)($row[$translationParentField] ?? 0);
+        $page = $translationParent > 0 ? $this->getPage($translationParent) : $row;
+        return $page !== null && $backendUser->doesUserHaveAccess($page, Permission::PAGE_EDIT);
     }
 
     /**
@@ -391,21 +438,20 @@ final readonly class RecordNavigationResolver
      */
     private function fetchRecords(string $table, array $uids, array $fields = ['*']): array
     {
+        $workspace = $this->getBackendUser()?->workspace ?? 0;
         $rows = [];
         foreach (array_chunk($uids, self::CHUNK_SIZE) as $chunk) {
             $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
             $queryBuilder->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
-            $result = $queryBuilder
+            $chunkRows = $queryBuilder
                 ->select(...$fields)
                 ->from($table)
                 ->where($queryBuilder->expr()->in('uid', $queryBuilder->createNamedParameter($chunk, Connection::PARAM_INT_ARRAY)))
-                ->executeQuery();
-            while ($row = $result->fetchAssociative()) {
-                $uid = (int)$row['uid'];
-                BackendUtility::workspaceOL($table, $row);
-                if (is_array($row)) {
-                    $rows[$uid] = $row;
-                }
+                ->executeQuery()
+                ->fetchAllAssociative();
+            // The overlay keeps the live uid
+            foreach ($this->workspaceOverlay->apply($table, $chunkRows, $workspace) as $row) {
+                $rows[(int)$row['uid']] = $row;
             }
         }
         return $rows;

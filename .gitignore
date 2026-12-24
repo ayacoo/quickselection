@@ -2,5 +2,6 @@
 /.cache
 /composer.lock
 /composer.json.testing
+/composer.json.orig
 /var/
 .idea/

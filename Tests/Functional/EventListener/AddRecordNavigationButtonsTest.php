@@ -90,6 +90,20 @@ final class AddRecordNavigationButtonsTest extends AbstractQuickSelectionTestCas
     }
 
     #[Test]
+    public function contextParametersAsArrayAreIgnored(): void
+    {
+        $this->logIn(self::ADMIN);
+
+        [, , $next] = $this->dispatchAndRender([
+            'edit' => ['tt_content' => [15 => 'edit']],
+            'returnUrl' => ['/typo3/module/web/layout?id=10'],
+            'module' => ['web_layout'],
+        ]);
+
+        self::assertSame(['edit'], array_keys(array_diff_key($this->getTargetParameters($next), ['token' => true])));
+    }
+
+    #[Test]
     public function buttonsOfOtherExtensionsAreKept(): void
     {
         $this->logIn(self::ADMIN);

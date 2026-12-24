@@ -6,7 +6,6 @@ namespace Ayacoo\Quickselection\Navigation;
 
 use Ayacoo\Quickselection\Compatibility\Typo3Compatibility;
 use B13\Container\Tca\Registry as ContainerRegistry;
-use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -55,6 +54,7 @@ final readonly class SiblingFinder
 
     public function __construct(
         private ConnectionPool $connectionPool,
+        private WorkspaceOverlay $workspaceOverlay,
     ) {}
 
     /**
@@ -301,6 +301,7 @@ final readonly class SiblingFinder
     private function fetchRows(TcaSchema $schema, int $pid, array $fields, array $orderings, array $hiddenFields): iterable
     {
         $table = $schema->getName();
+        $workspace = $this->getBackendUser()?->workspace ?? 0;
         $fields = array_merge(['uid', 'pid'], $fields, array_column($orderings, 0), array_values(array_filter($hiddenFields)));
         if ($schema->isWorkspaceAware()) {
             $fields = array_merge($fields, ['t3ver_oid', 't3ver_wsid', 't3ver_state', 't3ver_stage']);
@@ -310,19 +311,19 @@ final readonly class SiblingFinder
         $queryBuilder->getRestrictions()
             ->removeAll()
             ->add(GeneralUtility::makeInstance(DeletedRestriction::class))
-            ->add(GeneralUtility::makeInstance(WorkspaceRestriction::class, $this->getBackendUser()?->workspace ?? 0));
-        $result = $queryBuilder
+            ->add(GeneralUtility::makeInstance(WorkspaceRestriction::class, $workspace));
+        $rows = $queryBuilder
             ->select(...array_values(array_unique($fields)))
             ->from($table)
             ->where(
                 $queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($pid, Connection::PARAM_INT))
             )
-            ->executeQuery();
+            ->executeQuery()
+            ->fetchAllAssociative();
 
-        while ($row = $result->fetchAssociative()) {
-            // Same as the page module: moved-away records are dropped, delete placeholders too
-            BackendUtility::workspaceOL($table, $row, -99, true);
-            if (is_array($row) && VersionState::tryFrom((int)($row['t3ver_state'] ?? 0)) !== VersionState::DELETE_PLACEHOLDER) {
+        // Same as the page module: moved-away records are dropped, delete placeholders too
+        foreach ($this->workspaceOverlay->apply($table, $rows, $workspace, true) as $row) {
+            if (VersionState::tryFrom((int)($row['t3ver_state'] ?? 0)) !== VersionState::DELETE_PLACEHOLDER) {
                 yield $row;
             }
         }

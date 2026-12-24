@@ -4,7 +4,10 @@
 # Test runner of EXT:quickselection based on docker or podman.
 #
 
-trap 'cleanUp;exit 2' SIGINT
+trap 'cleanUp;exit 2' SIGINT SIGTERM SIGHUP
+# The composerInstall suites change the composer.json, restore it also if the script is aborted
+COMPOSER_JSON_STASHED=0
+trap 'restoreComposerJson' EXIT
 
 waitFor() {
     local HOST=${1}
@@ -46,7 +49,7 @@ handleDbmsOptions() {
                 exit 1
             fi
             [ -z "${DBMS_VERSION}" ] && DBMS_VERSION="10.11"
-            if ! [[ ${DBMS_VERSION} =~ ^(10.4|10.5|10.6|10.7|10.8|10.9|10.10|10.11|11.0|11.1|11.4|11.8)$ ]]; then
+            if ! [[ ${DBMS_VERSION} =~ ^(10\.4|10\.5|10\.6|10\.7|10\.8|10\.9|10\.10|10\.11|11\.0|11\.1|11\.4|11\.8)$ ]]; then
                 echo "Invalid combination -d ${DBMS} -i ${DBMS_VERSION}" >&2
                 echo >&2
                 echo "Use \"Build/Scripts/runTests.sh -h\" to display help and valid options" >&2
@@ -62,7 +65,7 @@ handleDbmsOptions() {
                 exit 1
             fi
             [ -z "${DBMS_VERSION}" ] && DBMS_VERSION="8.4"
-            if ! [[ ${DBMS_VERSION} =~ ^(8.0|8.1|8.2|8.3|8.4|9.5)$ ]]; then
+            if ! [[ ${DBMS_VERSION} =~ ^(8\.0|8\.1|8\.2|8\.3|8\.4|9\.5)$ ]]; then
                 echo "Invalid combination -d ${DBMS} -i ${DBMS_VERSION}" >&2
                 echo >&2
                 echo "Use \"Build/Scripts/runTests.sh -h\" to display help and valid options" >&2
@@ -115,15 +118,26 @@ cleanComposer() {
 }
 
 stashComposerFiles() {
-    cp composer.json composer.json.orig
-    if [ -f "composer.json.testing" ]; then
-        cp composer.json composer.json.orig
+    if [ -f composer.json.orig ]; then
+        # Left over from a killed run, it may be the only copy of the original
+        echo "composer.json.orig exists. Compare it with composer.json, then restore or delete it." >&2
+        cleanUp
+        exit 1
     fi
+    cp composer.json composer.json.orig
+    COMPOSER_JSON_STASHED=1
 }
 
 restoreComposerFiles() {
     cp composer.json composer.json.testing
-    mv composer.json.orig composer.json
+    restoreComposerJson
+}
+
+restoreComposerJson() {
+    if [ ${COMPOSER_JSON_STASHED} -eq 1 ]; then
+        mv "${ROOT_DIR}/composer.json.orig" "${ROOT_DIR}/composer.json"
+        COMPOSER_JSON_STASHED=0
+    fi
 }
 
 loadHelp() {
@@ -291,7 +305,7 @@ DATABASE_DRIVER=""
 CONTAINER_BIN=""
 CONTAINER_INTERACTIVE="-it --init"
 HOST_UID=$(id -u)
-HOST_PID=$(id -g)
+HOST_GID=$(id -g)
 USERSET=""
 SUFFIX=$(echo $RANDOM)
 NETWORK="quickselection-${SUFFIX}"
@@ -327,7 +341,7 @@ while getopts "a:b:s:d:i:p:e:t:xy:hu" OPT; do
             ;;
         p)
             PHP_VERSION=${OPTARG}
-            if ! [[ ${PHP_VERSION} =~ ^(8.2|8.3|8.4|8.5|8.6)$ ]]; then
+            if ! [[ ${PHP_VERSION} =~ ^(8\.2|8\.3|8\.4|8\.5|8\.6)$ ]]; then
                 INVALID_OPTIONS+=("-p ${OPTARG}")
             fi
             ;;
@@ -393,7 +407,7 @@ fi
 
 if [ $(uname) != "Darwin" ] && [ "${CONTAINER_BIN}" == "docker" ]; then
     # Run docker jobs as current user to prevent permission issues. Not needed with podman.
-    USERSET="--user $HOST_UID"
+    USERSET="--user ${HOST_UID}:${HOST_GID}"
 fi
 
 if ! type ${CONTAINER_BIN} >/dev/null 2>&1; then

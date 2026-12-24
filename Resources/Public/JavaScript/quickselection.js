@@ -34,6 +34,10 @@ const pendingStorageKey = 'ayacoo.quickselection.pending';
 const pendingMaxAge = 30000;
 const shortcutKeys = { PageUp: 'previous', PageDown: 'next' };
 const quickMenuSelector = '.quickselection-menu';
+// Where the extension renders its buttons: the doc header and the header of the side panel
+const ownAreaSelector = '.module-docheader, .contextual-record-edit-actions';
+// The rich text editor shows stored content in the same document
+const editableContentSelector = '[contenteditable], .ck';
 const uidPlaceholder = '___UID___';
 const filterThreshold = 10;
 // Delay of the server search of long lists after the last key stroke (ms)
@@ -59,6 +63,9 @@ class Quickselection {
     this.initialized = true;
 
     new RegularEvent('click', (event, target) => {
+      if (!this.isOwnElement(target)) {
+        return;
+      }
       event.preventDefault();
       this.navigate(target.dataset.quickselectionUrl);
     }).delegateTo(document, selector);
@@ -67,6 +74,9 @@ class Quickselection {
     window.addEventListener('keydown', (event) => this.handleShortcut(event), { capture: true });
 
     new RegularEvent('click', (event, target) => {
+      if (!this.isOwnElement(target)) {
+        return;
+      }
       event.preventDefault();
       if (target.dataset.quickselectionUrl) {
         this.navigate(target.dataset.quickselectionUrl);
@@ -100,8 +110,31 @@ class Quickselection {
     });
   }
 
+  /**
+   * Only the buttons and lists of this extension count, not elements with the same classes and
+   * attributes in stored rich text.
+   */
+  isOwnElement(element) {
+    return element.closest(ownAreaSelector) !== null && element.closest(editableContentSelector) === null;
+  }
+
+  /**
+   * Same origin and protocol as the backend, so neither external nor "javascript:" URLs
+   */
+  isBackendUrl(url) {
+    if (typeof url !== 'string' || url === '') {
+      return false;
+    }
+    try {
+      const target = new URL(url, window.location.href);
+      return target.origin === window.location.origin && target.protocol === window.location.protocol;
+    } catch {
+      return false;
+    }
+  }
+
   isQuickMenu(element) {
-    return element instanceof HTMLElement && element.matches(quickMenuSelector);
+    return element instanceof HTMLElement && element.matches(quickMenuSelector) && this.isOwnElement(element);
   }
 
   getQuickMenuOfToggle(toggle) {
@@ -439,8 +472,9 @@ class Quickselection {
     if (event.repeat || this.dialogOpen) {
       return;
     }
-    const button = document.querySelector(`${selector}[data-quickselection-direction="${direction}"]`);
-    if (button === null) {
+    const button = [...document.querySelectorAll(`${selector}[data-quickselection-direction="${direction}"]`)]
+      .find((element) => this.isOwnElement(element));
+    if (button === undefined) {
       // First or last record
       return;
     }
@@ -471,7 +505,7 @@ class Quickselection {
   }
 
   navigate(url) {
-    if (!url) {
+    if (!this.isBackendUrl(url)) {
       return;
     }
     if (!this.hasUnsavedChanges()) {
@@ -542,7 +576,7 @@ class Quickselection {
     }
     sessionStorage.removeItem(pendingStorageKey);
 
-    if (!pending || pending.from !== this.record || Date.now() - pending.time > pendingMaxAge) {
+    if (!pending || pending.from !== this.record || Date.now() - pending.time > pendingMaxAge || !this.isBackendUrl(pending.to)) {
       return null;
     }
     if (new URL(window.location.href).searchParams.get('justSaved') !== '1') {

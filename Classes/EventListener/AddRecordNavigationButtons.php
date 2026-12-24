@@ -117,7 +117,16 @@ final readonly class AddRecordNavigationButtons
      */
     private function getModule(ServerRequestInterface $request): string
     {
-        return (string)($request->getQueryParams()['module'] ?? '');
+        return $this->getStringParameter($request, 'module');
+    }
+
+    /**
+     * Query parameter as string, empty if it is missing or an array ("module[]=...")
+     */
+    private function getStringParameter(ServerRequestInterface $request, string $name): string
+    {
+        $value = $request->getQueryParams()[$name] ?? '';
+        return is_array($value) ? '' : (string)$value;
     }
 
     private function getRouteName(ServerRequestInterface $request): ?string
@@ -237,19 +246,22 @@ final readonly class AddRecordNavigationButtons
      */
     private function buildEditUrl(ServerRequestInterface $request, string $routeName, string $table, int|string $uid): string
     {
-        $queryParams = $request->getQueryParams();
         $parameters = [
             'edit' => [$table => [$uid => 'edit']],
         ];
         // The request argument exists since v14, v13 ignores it
-        $returnUrl = GeneralUtility::sanitizeLocalUrl((string)($queryParams['returnUrl'] ?? ''), $request);
+        $returnUrl = GeneralUtility::sanitizeLocalUrl($this->getStringParameter($request, 'returnUrl'), $request);
         if ($returnUrl !== '') {
             $parameters['returnUrl'] = $returnUrl;
         }
-        foreach (['module', 'columnsOnly'] as $parameter) {
-            if (!empty($queryParams[$parameter])) {
-                $parameters[$parameter] = $queryParams[$parameter];
-            }
+        $module = $this->getModule($request);
+        if ($module !== '') {
+            $parameters['module'] = $module;
+        }
+        // Fields per table: "columnsOnly[tt_content][0]=header"
+        $columnsOnly = $request->getQueryParams()['columnsOnly'] ?? null;
+        if (!empty($columnsOnly)) {
+            $parameters['columnsOnly'] = $columnsOnly;
         }
         return (string)$this->uriBuilder->buildUriFromRoute($routeName, $parameters);
     }
