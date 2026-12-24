@@ -1,5 +1,6 @@
 ---
-# Runs the same commands as locally, see "Tests" in the README.md
+# Runs the same commands as locally, see "Tests" in the README.md. The script is called with
+# "bash", so it works even if the executable bit was lost, e.g. by a commit from Windows.
 name: CI
 on:
   push:
@@ -21,7 +22,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run PHP lint
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -s lint
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -s lint
 
   tests:
     name: "Tests (TYPO3 v${{ matrix.typo3 }}, PHP ${{ matrix.php }})"
@@ -38,28 +39,28 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install testing system
-        run: Build/Scripts/runTests.sh -b docker -t ${{ matrix.typo3 }} -p ${{ matrix.php }} -s composerInstallHighest
+        run: bash Build/Scripts/runTests.sh -b docker -t ${{ matrix.typo3 }} -p ${{ matrix.php }} -s composerInstallHighest
 
       - name: Unit tests
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -s unit
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -s unit
 
       - name: Functional tests with sqlite
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d sqlite -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d sqlite -s functional
 
       - name: Functional tests with mariadb (min)
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mariadb -i 10.4 -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mariadb -i 10.4 -s functional
 
       - name: Functional tests with mariadb (max)
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mariadb -i 10.11 -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mariadb -i 10.11 -s functional
 
       - name: Functional tests with mysql (min)
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mysql -i 8.0 -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mysql -i 8.0 -s functional
 
       - name: Functional tests with mysql (max)
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mysql -i 8.4 -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d mysql -i 8.4 -s functional
 
       - name: Functional tests with postgres (min)
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d postgres -i 10 -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d postgres -i 10 -s functional
 
       - name: Functional tests with postgres (max)
-        run: Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d postgres -i 18 -s functional
+        run: bash Build/Scripts/runTests.sh -b docker -p ${{ matrix.php }} -d postgres -i 18 -s functional
