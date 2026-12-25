@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="it" datatype="plaintext" original="EXT:quickselection/Resources/Private/Language/locallang.xlf" product-name="quickselection">
+        <header/>
+        <body>
+            <trans-unit id="button.previous" resname="button.previous">
+                <source>Previous record</source>
+                <target>Record precedente</target>
+            </trans-unit>
+            <trans-unit id="button.previous.title" resname="button.previous.title">
+                <source>Previous record: %s</source>
+                <target>Record precedente: %s</target>
+            </trans-unit>
+            <trans-unit id="button.previous.none" resname="button.previous.none">
+                <source>This is the first record</source>
+                <target>Questo è il primo record</target>
+            </trans-unit>
+            <trans-unit id="button.next" resname="button.next">
+                <source>Next record</source>
+                <target>Record successivo</target>
+            </trans-unit>
+            <trans-unit id="button.next.title" resname="button.next.title">
+                <source>Next record: %s</source>
+                <target>Record successivo: %s</target>
+            </trans-unit>
+            <trans-unit id="button.next.none" resname="button.next.none">
+                <source>This is the last record</source>
+                <target>Questo è l'ultimo record</target>
+            </trans-unit>
+            <trans-unit id="shortcut.previous" resname="shortcut.previous">
+                <source>Alt + Page Up</source>
+                <target>Alt + Pag ↑</target>
+            </trans-unit>
+            <trans-unit id="shortcut.next" resname="shortcut.next">
+                <source>Alt + Page Down</source>
+                <target>Alt + Pag ↓</target>
+            </trans-unit>
+            <trans-unit id="position.label" resname="position.label">
+                <source>%1$d / %2$d</source>
+                <target>%1$d / %2$d</target>
+            </trans-unit>
+            <trans-unit id="position.title.content" resname="position.title.content">
+                <source>Content element %1$d of %2$d in this column</source>
+                <target>Elemento di contenuto %1$d di %2$d in questa colonna</target>
+            </trans-unit>
+            <trans-unit id="position.title.record" resname="position.title.record">
+                <source>Record %1$d of %2$d in this folder</source>
+                <target>Record %1$d di %2$d in questa cartella</target>
+            </trans-unit>
+            <trans-unit id="modal.title" resname="modal.title">
+                <source>Unsaved changes</source>
+                <target>Modifiche non salvate</target>
+            </trans-unit>
+            <trans-unit id="modal.content" resname="modal.content">
+                <source>This record has unsaved changes. Do you want to save them before switching to the other record?</source>
+                <target>Questo record contiene modifiche non salvate. Salvarle prima di passare all'altro record?</target>
+            </trans-unit>
+            <trans-unit id="modal.cancel" resname="modal.cancel">
+                <source>Cancel</source>
+                <target>Annulla</target>
+            </trans-unit>
+            <trans-unit id="modal.discard" resname="modal.discard">
+                <source>Discard changes</source>
+                <target>Ignora modifiche</target>
+            </trans-unit>
+            <trans-unit id="modal.save" resname="modal.save">
+                <source>Save and continue</source>
+                <target>Salva e continua</target>
+            </trans-unit>
+            <trans-unit id="quick.hint" resname="quick.hint">
+                <source>Click for the quick selection</source>
+                <target>Fare clic per la selezione rapida</target>
+            </trans-unit>
+            <trans-unit id="quick.loading" resname="quick.loading">
+                <source>Loading …</source>
+                <target>Caricamento …</target>
+            </trans-unit>
+            <trans-unit id="quick.error" resname="quick.error">
+                <source>The list could not be loaded</source>
+                <target>Impossibile caricare la lista</target>
+            </trans-unit>
+            <trans-unit id="quick.filter" resname="quick.filter">
+                <source>Filter by title or UID</source>
+                <target>Filtra per titolo o UID</target>
+            </trans-unit>
+            <trans-unit id="quick.filterAll" resname="quick.filterAll">
+                <source>Filter all %s records by title or UID</source>
+                <target>Filtra tutti i %s record per titolo o UID</target>
+            </trans-unit>
+            <trans-unit id="quick.skippedBefore" resname="quick.skippedBefore">
+                <source>Not shown before: %s – use the filter</source>
+                <target>Non visualizzati prima: %s – usare il filtro</target>
+            </trans-unit>
+            <trans-unit id="quick.skippedAfter" resname="quick.skippedAfter">
+                <source>Not shown after: %s – use the filter</source>
+                <target>Non visualizzati dopo: %s – usare il filtro</target>
+            </trans-unit>
+            <trans-unit id="quick.moreMatches" resname="quick.moreMatches">
+                <source>%2$s matches, the first %1$s are shown – refine the filter</source>
+                <target>%2$s risultati, vengono mostrati i primi %1$s – affinare il filtro</target>
+            </trans-unit>
+            <trans-unit id="quick.empty" resname="quick.empty">
+                <source>No matches</source>
+                <target>Nessun risultato</target>
+            </trans-unit>
+            <trans-unit id="quick.hidden" resname="quick.hidden">
+                <source>Hidden</source>
+                <target>Nascosto</target>
+            </trans-unit>
+            <trans-unit id="quick.noAccess" resname="quick.noAccess">
+                <source>No permission to edit</source>
+                <target>Nessun permesso di modifica</target>
+            </trans-unit>
+            <trans-unit id="quick.current" resname="quick.current">
+                <source>Currently open</source>
+                <target>Attualmente aperto</target>
+            </trans-unit>
+            <trans-unit id="permission.tables" resname="permission.tables">
+                <source>Quick selection: further tables</source>
+                <target>Selezione rapida: altre tabelle</target>
+            </trans-unit>
+            <trans-unit id="permission.tables.description" resname="permission.tables.description">
+                <source>Content elements always get the quick selection (previous/next and list in the edit form). Enable it here for further tables; the tables of all groups of a user (subgroups included) and of the user record are combined. The group also needs write access to the table (table permissions).</source>
+                <target>Gli elementi di contenuto dispongono sempre della selezione rapida (precedente/successivo e lista nel modulo di modifica). Qui può essere attivata per altre tabelle; le tabelle di tutti i gruppi di un utente (sottogruppi inclusi) e del record utente vengono combinate. Il gruppo necessita inoltre dell'accesso in scrittura alla tabella (permessi delle tabelle).</target>
+            </trans-unit>
+            <trans-unit id="permission.tables.description.user" resname="permission.tables.description.user">
+                <source>Content elements always get the quick selection (previous/next and list in the edit form). Enable it here for further tables; the tables of the user groups are added. Editors also need write access to the table (table permissions of their groups).</source>
+                <target>Gli elementi di contenuto dispongono sempre della selezione rapida (precedente/successivo e lista nel modulo di modifica). Qui può essere attivata per altre tabelle; si aggiungono le tabelle dei gruppi di utenti. I redattori necessitano inoltre dell'accesso in scrittura alla tabella (permessi delle tabelle dei loro gruppi).</target>
+            </trans-unit>
+            <trans-unit id="userSettings.includeGridContent" resname="userSettings.includeGridContent">
+                <source>Quick selection: include the content of grids</source>
+                <target>Selezione rapida: includere i contenuti delle griglie</target>
+            </trans-unit>
+            <trans-unit id="userSettings.includeGridContent.description" resname="userSettings.includeGridContent.description">
+                <source>The list and the previous/next buttons also contain the content elements inside grids (EXT:container), in the order of the page module.</source>
+                <target>La lista e i pulsanti precedente/successivo contengono anche gli elementi di contenuto all'interno delle griglie (EXT:container), nell'ordine del modulo Pagina.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
